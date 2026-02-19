@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>kfactory Dashboard</title>
+    <link rel="stylesheet" href="/assets/dashboard.css" />
+  </head>
+  <body>
+    <div class="bg-shape bg-shape-a"></div>
+    <div class="bg-shape bg-shape-b"></div>
+    <div class="app-shell">
+      <header class="topbar panel">
+        <div class="brand">
+          <h1>KERNEL FACTORY</h1>
+        </div>
+        <div class="toolbar">
+          <label for="run-select">Run</label>
+          <select id="run-select"></select>
+          <button id="refresh-btn" type="button">Refresh</button>
+          <label class="toggle" for="auto-refresh">
+            <input id="auto-refresh" type="checkbox" checked />
+            <span>Auto (5s)</span>
+          </label>
+        </div>
+      </header>
+
+      <div class="view-tabs" role="tablist" aria-label="Dashboard Views">
+        <button id="view-tab-dashboard" class="view-tab active" type="button" role="tab" aria-selected="true">
+          Dashboard
+        </button>
+        <button id="view-tab-live-sessions" class="view-tab" type="button" role="tab" aria-selected="false">
+          Live Sessions
+        </button>
+        <button id="view-tab-prompt-flow" class="view-tab" type="button" role="tab" aria-selected="false">
+          Prompt Flow
+        </button>
+      </div>
+
+      <section id="view-dashboard" class="view-panel active" role="tabpanel">
+        <main class="grid">
+          <section class="panel stats-panel">
+            <h2>Summary</h2>
+            <div id="stats-cards" class="stats-cards"></div>
+          </section>
+
+          <section class="panel chart-panel">
+            <h2>Run Best Cycles Progression</h2>
+            <div id="progress-chart" class="chart-container"></div>
+          </section>
+
+          <section class="panel pop-panel">
+            <h2>Population Progress</h2>
+            <div id="population-bars" class="population-bars"></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Island</th>
+                    <th>Generation</th>
+                    <th>Accepted In Gen</th>
+                    <th>Accepted</th>
+                    <th>Rejected</th>
+                    <th>Best Cycles</th>
+                  </tr>
+                </thead>
+                <tbody id="population-table-body"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel session-panel">
+            <div class="section-head">
+              <h2>Workspace Sessions + Backend Logs</h2>
+              <div class="filters">
+                <select id="session-status-filter">
+                  <option value="all">all sessions</option>
+                  <option value="running">running</option>
+                  <option value="finished">finished</option>
+                </select>
+                <button id="sessions-refresh" type="button">Reload Sessions</button>
+              </div>
+            </div>
+            <div class="session-layout">
+              <div class="table-wrap session-table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Task</th>
+                      <th>Backend</th>
+                      <th>Status</th>
+                      <th>Parent</th>
+                      <th>Result</th>
+                      <th>Delta</th>
+                      <th>Time</th>
+                    </tr>
+                  </thead>
+                  <tbody id="sessions-body"></tbody>
+                </table>
+              </div>
+              <div class="log-viewer">
+                <div class="log-toolbar">
+                  <div class="log-selects">
+                    <label class="log-select">
+                      <span>Session</span>
+                      <select id="session-log-select"></select>
+                    </label>
+                    <label class="log-select">
+                      <span>Log</span>
+                      <select id="session-stream-select"></select>
+                    </label>
+                  </div>
+                  <span id="selected-session-label">No session selected</span>
+                </div>
+                <div class="log-toolbar log-toolbar-sub">
+                  <span id="session-log-meta" class="chart-note">No log loaded</span>
+                  <div class="stream-buttons">
+                    <button class="log-mode-btn" data-mode="codex" type="button">codex-style</button>
+                    <button class="log-mode-btn" data-mode="raw" type="button">raw</button>
+                  </div>
+                </div>
+                <div id="session-log-timeline" class="session-log-timeline"></div>
+                <pre id="session-log-content">Select a workspace session to view logs.</pre>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel indiv-panel">
+            <div class="section-head">
+              <h2>Individuals</h2>
+              <div class="filters">
+                <input id="filter-query" type="text" placeholder="id, parent, backend, status" />
+                <select id="filter-status">
+                  <option value="all">all status</option>
+                  <option value="accepted">accepted</option>
+                  <option value="rejected">rejected</option>
+                </select>
+                <select id="filter-island">
+                  <option value="all">all islands</option>
+                </select>
+                <button id="filter-apply" type="button">Apply</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Island</th>
+                    <th>Gen</th>
+                    <th>Status</th>
+                    <th>Cycles</th>
+                    <th>Backend</th>
+                    <th>Parent</th>
+                    <th>Task</th>
+                    <th>Reason</th>
+                  </tr>
+                </thead>
+                <tbody id="individuals-body"></tbody>
+              </table>
+            </div>
+            <div class="pager">
+              <button id="prev-page" type="button">Prev</button>
+              <span id="page-label"></span>
+              <button id="next-page" type="button">Next</button>
+            </div>
+          </section>
+
+          <section class="panel detail-panel">
+            <h2>Individual Detail</h2>
+            <div id="individual-detail" class="detail-content">
+              <p>Select an individual row to inspect details.</p>
+            </div>
+          </section>
+        </main>
+      </section>
+
+      <section id="view-live-sessions" class="view-panel" role="tabpanel" aria-hidden="true">
+        <main class="ow-layout">
+          <header class="ow-topbar">
+            <span class="ow-brand">// KERNEL_FACTORY <span class="ow-dim">LIVE_MONITOR</span></span>
+            <span class="ow-sysinfo">
+              <span class="ow-sysinfo-metric">CLAUDE <span class="ow-metric-value" id="ow-metric-claude">0</span></span>
+              <span class="ow-sysinfo-metric">CODEX <span class="ow-metric-value" id="ow-metric-codex">0</span></span>
+              <span id="ow-session-count">SESSIONS 0</span>
+              <label class="toggle" for="live-auto-refresh">
+                <input id="live-auto-refresh" type="checkbox" checked />
+                <span>Auto (3s)</span>
+              </label>
+              <label class="toggle" for="live-agent-only">
+                <input id="live-agent-only" type="checkbox" />
+                <span>Agent only</span>
+              </label>
+              <button id="live-sessions-refresh" type="button">Reload</button>
+            </span>
+          </header>
+          <div class="ow-body">
+            <aside class="ow-sidebar">
+              <div class="ow-sidebar-head">ACTIVE SESSIONS [<span id="ow-active-count">0</span>]</div>
+              <div id="ow-session-list" class="ow-session-list"></div>
+            </aside>
+            <div class="ow-main">
+              <div class="ow-log-head">
+                <span id="ow-log-path">~/LOGS/STREAM</span>
+                <span class="ow-dim">--TAIL -F</span>
+              </div>
+              <div id="ow-log-stream" class="ow-log-stream">
+                <div class="ow-log-placeholder">SELECT A SESSION TO VIEW LOGS</div>
+              </div>
+            </div>
+          </div>
+          <div class="ow-control">
+            <div id="ow-control-status" class="ow-control-body">NO ACTIVE SELECTION</div>
+          </div>
+        </main>
+      </section>
+
+      <section id="view-prompt-flow" class="view-panel" role="tabpanel" aria-hidden="true">
+        <main class="prompt-grid">
+          <section class="panel prompt-controls-panel">
+            <div class="section-head">
+              <h2>Prompt Flow</h2>
+              <div class="filters">
+                <select id="prompt-task-type-filter">
+                  <option value="all">all task types</option>
+                  <option value="optimize">optimize</option>
+                </select>
+                <select id="prompt-status-filter">
+                  <option value="all">all results</option>
+                  <option value="ok">ok</option>
+                  <option value="error">error</option>
+                </select>
+                <button id="prompt-refresh" type="button">Reload Prompt Traces</button>
+              </div>
+            </div>
+            <div id="prompt-stage-chips" class="chip-row"></div>
+          </section>
+
+          <section class="panel prompt-list-panel">
+            <div class="section-head">
+              <h2>Trace List</h2>
+              <span id="prompt-page-label" class="chart-note"></span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>When</th>
+                    <th>Stage</th>
+                    <th>Task</th>
+                    <th>Backend</th>
+                    <th>Status</th>
+                    <th>Links</th>
+                    <th>Sizes</th>
+                  </tr>
+                </thead>
+                <tbody id="prompt-traces-body"></tbody>
+              </table>
+            </div>
+            <div class="pager">
+              <button id="prompt-prev-page" type="button">Prev</button>
+              <button id="prompt-next-page" type="button">Next</button>
+            </div>
+          </section>
+
+          <section class="panel prompt-detail-panel">
+            <div class="section-head">
+              <h2>Trace Detail</h2>
+              <span id="prompt-selected-label" class="chart-note">No prompt trace selected.</span>
+            </div>
+            <div class="view-tabs prompt-subtabs" role="tablist" aria-label="Prompt Trace Detail Tabs">
+              <button id="prompt-detail-tab-system" class="view-tab active" type="button">System Prompt</button>
+              <button id="prompt-detail-tab-user" class="view-tab" type="button">User Prompt</button>
+              <button id="prompt-detail-tab-response" class="view-tab" type="button">Model Return</button>
+              <button id="prompt-detail-tab-metadata" class="view-tab" type="button">Metadata</button>
+            </div>
+            <pre id="prompt-detail-content" class="prompt-detail-content">Select a prompt trace row to inspect exact prompts and response.</pre>
+          </section>
+        </main>
+      </section>
+    </div>
+
+    <script src="/assets/dashboard.js"></script>
+  </body>
+</html>

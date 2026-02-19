@@ -1,0 +1,58 @@
+paths:
+  source:
+    source_takehome_dir: original_performance_takehome
+    target_filename: perf_takehome.py
+  prompts:
+    prompts_dir: kfactory/prompts
+
+evolution:
+  topology:
+    num_populations: 1
+    workers: 1
+    optimize_queue_depth_per_island: 1
+  generations:
+    individuals_per_generation: 1
+    max_generations: 8
+    generation_window_size: 2
+  migration:
+    migration_every_m_generations: 0
+    migration_count: 0
+  randomness:
+    cycle_seed: 123
+    correctness_seeds:
+      - 123
+
+selection:
+  parent:
+    parent_weight_fitness: 0.75
+    parent_weight_diversity: 0.25
+    parent_softmax_temp: 0.2
+
+runtime:
+  backends:
+    backend_weights:
+      claude: 1.0
+      codex: 1.0
+    claude_model: sonnet
+    claude_reasoning: medium
+    codex_model: gpt-5.3-codex-spark
+    codex_reasoning: medium
+  task:
+    task_max_attempts: 2
+    task_lease_seconds: 1800
+  timeouts:
+    eval_timeout_seconds: 180
+    agent_timeout_seconds: 1200
+    codex_agent_timeout_seconds: 900
+  polling:
+    worker_poll_seconds: 1.0
+    scheduler_poll_seconds: 1.0
+
+workspace:
+  lifecycle:
+    keep_failed_worktrees: true
+    cleanup_successful_worktrees: true
+  fallback:
+    enable_local_fallback: true
+  stopping:
+    stop_on_no_progress_seconds: 1800
