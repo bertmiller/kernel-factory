@@ -1,6 +1,6 @@
 # KernelFactory
 
-This package runs a multi-population evolutionary search over the full `perf_takehome.py` file.
+This package runs a multi-population evolutionary search trying to optimize for lower cycles in the `perf_takehome.py` file from the [Antrophic takehome test](https://github.com/anthropics/original_performance_takehome/blob/main/perf_takehome.py).
 
 Most of this was coded with coding agents and hasn't been reviewed extensively; so please keep that in mind when using or depending on KernelFactory.
 
